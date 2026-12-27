@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ôn Thi Kỹ Thuật Số</title>
+<style>
+  :root {
+    --bg: #f3f6fb;
+    --card: #ffffff;
+    --ink: #162033;
+    --muted: #5a6982;
+    --line: #dbe3ef;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --ok-line: #86efac;
+    --bad: #b91c1c;
+    --bad-bg: #fee2e2;
+    --bad-line: #fca5a5;
+    --chip: #eef2f8;
+    --shadow: 0 8px 28px rgba(15, 23, 42, 0.07);
+    --radius: 16px;
+  }
+  [data-theme="dark"] {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --ink: #f1f5f9;
+    --muted: #94a3b8;
+    --line: #334155;
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --ok: #4ade80;
+    --ok-bg: rgba(34, 197, 94, 0.16);
+    --ok-line: #22c55e;
+    --bad: #f87171;
+    --bad-bg: rgba(239, 68, 68, 0.18);
+    --bad-line: #ef4444;
+    --chip: #293548;
+    --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    justify-content: space-between;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: -0.01em;
+  }
+  .brand-badge {
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 0.9rem;
+    font-weight: 800;
+  }
+  .stats-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--chip);
+    font-size: 0.88rem;
+    font-weight: 700;
+    border: 1px solid var(--line);
+  }
+  .stat-pill.ok { color: var(--ok); background: var(--ok-bg); border-color: var(--ok-line); }
+  .stat-pill.bad { color: var(--bad); background: var(--bad-bg); border-color: var(--bad-line); }
+  .icon-btn {
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 0.86rem;
+    font-weight: 600;
+    transition: all 0.15s ease;
+  }
+  .icon-btn:hover { background: var(--chip); }
+  .icon-btn.primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .icon-btn.primary:hover { background: var(--primary-hover); }
+
+  main {
+    max-width: 1120px;
+    margin: 20px auto 48px;
+    padding: 0 16px;
+  }
+  .toolbar {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .chip {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--chip);
+    color: var(--ink);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .chip.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .progress-wrap {
+    height: 7px;
+    background: var(--chip);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 18px;
+    border: 1px solid var(--line);
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #2563eb, #10b981);
+    transition: width 0.25s ease;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 270px;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+  }
+  .q-card + .q-card { margin-top: 16px; }
+  .q-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .q-index {
+    font-weight: 800;
+    color: var(--primary);
+    font-size: 0.92rem;
+  }
+  .q-chapter {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--chip);
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+  }
+  .q-text {
+    font-size: 1.07rem;
+    font-weight: 650;
+    margin: 0 0 14px;
+    white-space: pre-line;
+  }
+  .q-visual {
+    margin: 12px 0 16px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--chip);
+    border: 1px solid var(--line);
+    display: flex;
+    justify-content: center;
+    overflow-x: auto;
+  }
+  .q-visual svg {
+    max-width: 100%;
+    height: auto;
+    color: var(--ink);
+  }
+  table.kmap {
+    border-collapse: collapse;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.92rem;
+    background: var(--card);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  table.kmap th, table.kmap td {
+    border: 1px solid var(--line);
+    width: 44px;
+    height: 36px;
+    text-align: center;
+    font-weight: 700;
+  }
+  table.kmap th {
+    background: var(--chip);
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  table.kmap td.val1 { color: var(--primary); }
+  table.kmap td.val0 { color: var(--bad); }
+  table.kmap td.valx { color: #d97706; }
+
+  .options {
+    display: grid;
+    gap: 10px;
+  }
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font-size: 0.97rem;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: var(--chip);
+  }
+  .opt-btn:disabled { cursor: default; }
+  .opt-key {
+    flex: 0 0 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--chip);
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+  .opt-btn.correct {
+    border-color: var(--ok-line);
+    background: var(--ok-bg);
+    color: var(--ink);
+  }
+  .opt-btn.correct .opt-key {
+    background: var(--ok);
+    color: #fff;
+    border-color: var(--ok);
+  }
+  .opt-btn.wrong {
+    border-color: var(--bad-line);
+    background: var(--bad-bg);
+    color: var(--ink);
+  }
+  .opt-btn.wrong .opt-key {
+    background: var(--bad);
+    color: #fff;
+    border-color: var(--bad);
+  }
+  .opt-status {
+    margin-left: auto;
+    font-weight: 800;
+    font-size: 0.84rem;
+    white-space: nowrap;
+  }
+  .opt-btn.correct .opt-status { color: var(--ok); }
+  .opt-btn.wrong .opt-status { color: var(--bad); }
+
+  .feedback {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 0.93rem;
+    border: 1px solid transparent;
+  }
+  .feedback.ok {
+    background: var(--ok-bg);
+    border-color: var(--ok-line);
+  }
+  .feedback.bad {
+    background: var(--bad-bg);
+    border-color: var(--bad-line);
+  }
+  .feedback strong.title-ok { color: var(--ok); }
+  .feedback strong.title-bad { color: var(--bad); }
+
+  .nav-row {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .shortcut-hint {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .side-panel {
+    position: sticky;
+    top: 84px;
+  }
+  .side-title {
+    font-size: 0.92rem;
+    font-weight: 800;
+    margin: 0 0 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .jump-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    max-height: 360px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .jump-btn {
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--chip);
+    color: var(--ink);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .jump-btn.current {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+  }
+  .jump-btn.ok { background: var(--ok-bg); border-color: var(--ok-line); color: var(--ok); }
+  .jump-btn.bad { background: var(--bad-bg); border-color: var(--bad-line); color: var(--bad); }
+
+  .legend {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 12px;
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .dot {
+    width: 10px; height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+    border: 1px solid var(--line);
+    background: var(--chip);
+  }
+  .dot.ok { background: var(--ok-bg); border-color: var(--ok-line); }
+  .dot.bad { background: var(--bad-bg); border-color: var(--bad-line); }
+
+  .summary-hero {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 12px;
+    margin: 16px 0 22px;
+  }
+  .sum-box {
+    padding: 16px;
+    border-radius: 14px;
+    background: var(--chip);
+    border: 1px solid var(--line);
+    text-align: center;
+  }
+  .sum-box.ok { background: var(--ok-bg); border-color: var(--ok-line); }
+  .sum-box.bad { background: var(--bad-bg); border-color: var(--bad-line); }
+  .sum-num {
+    font-size: 1.9rem;
+    font-weight: 850;
+    line-height: 1.1;
+  }
+  .sum-box.ok .sum-num { color: var(--ok); }
+  .sum-box.bad .sum-num { color: var(--bad); }
+  .sum-lbl {
+    font-size: 0.84rem;
+    color: var(--muted);
+    font-weight: 600;
+    margin-top: 4px;
+  }
+  .ch-row {
+    margin-bottom: 12px;
+  }
+  .ch-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.88rem;
+    font-weight: 650;
+    margin-bottom: 4px;
+  }
+  .ch-bar {
+    height: 9px;
+    border-radius: 999px;
+    background: var(--chip);
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+  .ch-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2563eb, #10b981);
+  }
+  .hidden { display: none !important; }
+  code.expr {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: var(--chip);
+    padding: 1px 5px;
+    border-radius: 5px;
+    font-size: 0.95em;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-badge">01</div>
+      <div>Ôn Thi Kỹ Thuật Số</div>
+    </div>
+    <div class="stats-bar">
+      <span class="stat-pill ok">✓ Đúng: <span id="statOk">0</span></span>
+      <span class="stat-pill bad">✕ Sai: <span id="statBad">0</span></span>
+      <span class="stat-pill">Đã làm: <span id="statDone">0</span>/<span id="statTotal">0</span></span>
+      <button class="icon-btn" id="themeBtn" title="Đổi giao diện sáng/tối">🌙</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="toolbar">
+    <div class="chips" id="chapterChips"></div>
+    <div class="toolbar-actions">
+      <button class="icon-btn" id="viewModeBtn">Chế độ: Từng câu</button>
+      <button class="icon-btn" id="shuffleBtn">🔀 Xáo trộn lại</button>
+      <button class="icon-btn primary" id="finishBtn">📊 Tổng kết</button>
+    </div>
+  </div>
+
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <div id="quizLayout" class="layout">
+    <section id="questionArea"></section>
+    <aside class="card side-panel">
+      <div class="side-title">
+        <span>Danh sách câu</span>
+        <span id="sideCount" style="color:var(--muted);font-weight:600;font-size:0.82rem;"></span>
+      </div>
+      <div class="jump-grid" id="jumpGrid"></div>
+      <div class="legend">
+        <span><i class="dot ok"></i>Đúng</span>
+        <span><i class="dot bad"></i>Sai</span>
+        <span><i class="dot"></i>Chưa làm</span>
+      </div>
+      <button class="icon-btn" id="resetWrongSide" style="width:100%;margin-top:12px;">↻ Làm lại các câu sai</button>
+    </aside>
+  </div>
+
+  <section id="summaryArea" class="card hidden"></section>
+</main>
+
+<script>
+const CHAPTERS = [
+  "Tất cả",
+  "Ch.1 – Hệ thống số & Mã",
+  "Ch.2 – Đại số Boole & Karnaugh",
+  "Ch.3 – Mạch logic tổ hợp",
+  "Ch.4 – Flip-Flop, Đếm & Thanh ghi",
+  "Ch.5 – Bộ nhớ, PLD & ADC/DAC"
+];
+
+function kmapHTML(rowLabel, colLabel, rows, cols, grid) {
+  let h = '<table class="kmap"><thead><tr><th>' + rowLabel + ' \\ ' + colLabel + '</th>';
+  for (const c of cols) h += '<th>' + c + '</th>';
+  h += '</tr></thead><tbody>';
+  rows.forEach((r, i) => {
+    h += '<tr><th>' + r + '</th>';
+    grid[i].forEach(v => {
+      const cls = v === '1' ? 'val1' : (v === '0' ? 'val0' : (v === 'x' ? 'valx' : ''));
+      h += '<td class="' + cls + '">' + (v || '&nbsp;') + '</td>';
+    });
+    h += '</tr>';
+  });
+  return h + '</tbody></table>';
+}
+
+const SVG_Q135 = `<svg viewBox="0 0 380 175" width="380" height="175" aria-label="Sơ đồ logic Q135">
+  <g stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Input A -->
+    <text x="12" y="41" fill="currentColor" stroke="none" font-size="14" font-weight="700">A</text>
+    <line x1="28" y1="36" x2="175" y2="36"/>
+    <circle cx="95" cy="36" r="3.2" fill="currentColor"/>
+    <polyline points="95,36 95,114 112,114"/>
+    <!-- NOT on A path -->
+    <polygon points="112,102 112,126 135,114"/>
+    <circle cx="139" cy="114" r="4"/>
+    <line x1="143" y1="114" x2="175" y2="114"/>
+    <!-- Input B -->
+    <text x="12" y="145" fill="currentColor" stroke="none" font-size="14" font-weight="700">B</text>
+    <line x1="28" y1="140" x2="175" y2="140"/>
+    <circle cx="68" cy="140" r="3.2" fill="currentColor"/>
+    <polyline points="68,140 68,62 112,62"/>
+    <!-- NOT on B path -->
+    <polygon points="112,50 112,74 135,62"/>
+    <circle cx="139" cy="62" r="4"/>
+    <line x1="143" y1="62" x2="175" y2="62"/>
+    <!-- AND1 -->
+    <path d="M175,22 L196,22 A27,27 0 0 1 196,76 L175,76 Z"/>
+    <!-- AND2 -->
+    <path d="M175,100 L196,100 A27,27 0 0 1 196,154 L175,154 Z"/>
+    <!-- Wires to OR -->
+    <polyline points="223,49 245,49 245,76 266,76"/>
+    <polyline points="223,127 245,127 245,100 266,100"/>
+    <!-- OR gate -->
+    <path d="M259,60 Q273,88 259,116 Q296,116 318,88 Q296,60 259,60 Z"/>
+    <line x1="318" y1="88" x2="352" y2="88"/>
+    <text x="359" y="93" fill="currentColor" stroke="none" font-size="14" font-weight="700">X</text>
+  </g>
+</svg>`;
+
+const SVG_Q142 = `<svg viewBox="0 0 400 148" width="400" height="148" aria-label="Sơ đồ logic Q142">
+  <g stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <text x="12" y="35" fill="currentColor" stroke="none" font-size="14" font-weight="700">A</text>
+    <text x="12" y="61" fill="currentColor" stroke="none" font-size="14" font-weight="700">B</text>
+    <line x1="30" y1="30" x2="80" y2="30"/>
+    <line x1="30" y1="56" x2="80" y2="56"/>
+    <!-- OR1 -->
+    <path d="M74,17 Q88,43 74,69 Q110,69 132,43 Q110,17 74,17 Z"/>
+    <polyline points="132,43 160,43 160,53 185,53"/>
+    <!-- C -->
+    <text x="12" y="83" fill="currentColor" stroke="none" font-size="14" font-weight="700">C</text>
+    <line x1="30" y1="77" x2="185" y2="77"/>
+    <!-- AND -->
+    <path d="M185,39 L207,39 A26,26 0 0 1 207,91 L185,91 Z"/>
+    <polyline points="233,65 256,65 256,75 280,75"/>
+    <!-- D -->
+    <text x="12" y="108" fill="currentColor" stroke="none" font-size="14" font-weight="700">D</text>
+    <line x1="30" y1="103" x2="280" y2="103"/>
+    <!-- OR2 -->
+    <path d="M273,62 Q287,89 273,116 Q310,116 333,89 Q310,62 273,62 Z"/>
+    <line x1="333" y1="89" x2="365" y2="89"/>
+    <text x="372" y="94" fill="currentColor" stroke="none" font-size="14" font-weight="700">X</text>
+  </g>
+</svg>`;
+
+const SVG_Q108 = `<svg viewBox="0 0 430 198" width="430" height="198" aria-label="Sơ đồ logic Q108">
+  <g stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- F1 AND -->
+    <text x="10" y="34" fill="currentColor" stroke="none" font-size="13" font-weight="700">A</text>
+    <text x="10" y="56" fill="currentColor" stroke="none" font-size="13" font-weight="700">B</text>
+    <line x1="26" y1="29" x2="72" y2="29"/>
+    <line x1="26" y1="51" x2="72" y2="51"/>
+    <path d="M72,18 L92,18 A22,22 0 0 1 92,62 L72,62 Z"/>
+    <text x="122" y="34" fill="currentColor" stroke="none" font-size="12" font-weight="700">F1</text>
+    <polyline points="114,40 175,40 175,56 199,56"/>
+    <!-- F2 NOR -->
+    <text x="10" y="92" fill="currentColor" stroke="none" font-size="13" font-weight="700">A</text>
+    <text x="10" y="114" fill="currentColor" stroke="none" font-size="13" font-weight="700">B</text>
+    <line x1="26" y1="87" x2="72" y2="87"/>
+    <line x1="26" y1="109" x2="72" y2="109"/>
+    <path d="M67,76 Q79,98 67,120 Q98,120 116,98 Q98,76 67,76 Z"/>
+    <circle cx="120" cy="98" r="4"/>
+    <text x="128" y="91" fill="currentColor" stroke="none" font-size="12" font-weight="700">F2</text>
+    <line x1="124" y1="98" x2="152" y2="98"/>
+    <circle cx="152" cy="98" r="3.2" fill="currentColor"/>
+    <polyline points="152,98 152,79 199,79"/>
+    <polyline points="152,98 152,126 199,126"/>
+    <!-- C and F3 NOT -->
+    <text x="10" y="170" fill="currentColor" stroke="none" font-size="13" font-weight="700">C</text>
+    <line x1="26" y1="165" x2="148" y2="165"/>
+    <circle cx="132" cy="165" r="3.2" fill="currentColor"/>
+    <polyline points="132,165 132,148 199,148"/>
+    <polygon points="148,154 148,176 170,165"/>
+    <circle cx="174" cy="165" r="4"/>
+    <line x1="178" y1="165" x2="232" y2="165"/>
+    <text x="238" y="170" fill="currentColor" stroke="none" font-size="12" font-weight="700">F3</text>
+    <!-- F4 OR -->
+    <path d="M193,45 Q205,67 193,89 Q224,89 242,67 Q224,45 193,45 Z"/>
+    <text x="250" y="60" fill="currentColor" stroke="none" font-size="12" font-weight="700">F4</text>
+    <polyline points="242,67 282,67 282,89 310,89"/>
+    <!-- F5 NAND -->
+    <path d="M199,115 L219,115 A22,22 0 0 1 219,159 L199,159 Z"/>
+    <circle cx="245" cy="137" r="4"/>
+    <text x="252" y="130" fill="currentColor" stroke="none" font-size="12" font-weight="700">F5</text>
+    <polyline points="249,137 282,137 282,113 310,113"/>
+    <!-- F AND -->
+    <path d="M310,77 L332,77 A24,24 0 0 1 332,125 L310,125 Z"/>
+    <line x1="356" y1="101" x2="390" y2="101"/>
+    <text x="398" y="106" fill="currentColor" stroke="none" font-size="14" font-weight="700">F</text>
+  </g>
+</svg>`;
+
+const QUESTIONS = [
+  // ===== CHƯƠNG 1: HỆ THỐNG SỐ & MÃ (16 câu) =====
+  {
+    ch: 1,
+    q: "Chuyển số thập phân 25₁₀ sang hệ nhị phân (cơ số 2):",
+    opts: ["11001₂", "10111₂", "11010₂", "10011₂"],
+    ans: 0,
+    exp: "25 = 16 + 8 + 1 = 1·2⁴ + 1·2³ + 0·2² + 0·2¹ + 1·2⁰ = 11001₂."
+  },
+  {
+    ch: 1,
+    q: "Chuyển số thập phân 43₁₀ sang hệ nhị phân:",
+    opts: ["101011₂", "101101₂", "110011₂", "100111₂"],
+    ans: 0,
+    exp: "43 = 32 + 8 + 2 + 1 = 101011₂."
+  },
+  {
+    ch: 1,
+    q: "Chuyển số nhị phân 101101₂ sang hệ thập phân:",
+    opts: ["45₁₀", "43₁₀", "47₁₀", "53₁₀"],
+    ans: 0,
+    exp: "32 + 0 + 8 + 4 + 0 + 1 = 45₁₀."
+  },
+  {
+    ch: 1,
+    q: "Chuyển số nhị phân 11010110₂ sang hệ bát phân (cơ số 8):",
+    opts: ["326₈", "336₈", "652₈", "324₈"],
+    ans: 0,
+    exp: "Nhóm 3 bit từ phải sang trái: 011 | 010 | 110 → 3 | 2 | 6 = 326₈."
+  },
+  {
+    ch: 1,
+    q: "Chuyển số nhị phân 10111100₂ sang hệ thập lục phân (cơ số 16):",
+    opts: ["BC₁₆", "CB₁₆", "AC₁₆", "BD₁₆"],
+    ans: 0,
+    exp: "Nhóm 4 bit: 1011 = 11 = B, 1100 = 12 = C → BC₁₆."
+  },
+  {
+    ch: 1,
+    q: "Chuyển số thập lục phân 2F₁₆ sang hệ thập phân:",
+    opts: ["47₁₀", "45₁₀", "46₁₀", "31₁₀"],
+    ans: 0,
+    exp: "2×16 + 15 = 32 + 15 = 47₁₀."
+  },
+  {
+    ch: 1,
+    q: "Biểu diễn phần thập phân 0,625₁₀ trong hệ nhị phân là:",
+    opts: ["0,101₂", "0,110₂", "0,011₂", "0,111₂"],
+    ans: 0,
+    exp: "0,625 = 0,5 + 0,125 = 1·2⁻¹ + 0·2⁻² + 1·2⁻³ = 0,101₂."
+  },
+  {
+    ch: 1,
+    q: "Cần tối thiểu bao nhiêu bit nhị phân để biểu diễn 100 trạng thái khác nhau?",
+    opts: ["7 bit", "6 bit", "8 bit", "5 bit"],
+    ans: 0,
+    exp: "2⁶ = 64 < 100 ≤ 128 = 2⁷ nên cần tối thiểu 7 bit."
+  },
+  {
+    ch: 1,
+    q: "Dải giá trị của số nguyên có dấu biểu diễn bằng mã bù 2 trên 8 bit là:",
+    opts: ["−128 đến +127", "−127 đến +127", "−128 đến +128", "0 đến 255"],
+    ans: 0,
+    exp: "Với n bit bù 2, dải giá trị là −2ⁿ⁻¹ đến 2ⁿ⁻¹ − 1 → −128 đến +127."
+  },
+  {
+    ch: 1,
+    q: "Biểu diễn số âm −18₁₀ dạng bù 2 trên 8 bit là:",
+    opts: ["11101110", "11101101", "10010010", "11101111"],
+    ans: 0,
+    exp: "+18 = 00010010 → đảo bit: 11101101 → cộng 1: 11101110."
+  },
+  {
+    ch: 1,
+    q: "Kết quả của phép cộng nhị phân 1011₂ + 1101₂ là:",
+    opts: ["11000₂", "10110₂", "11010₂", "10100₂"],
+    ans: 0,
+    exp: "1011₂ (11) + 1101₂ (13) = 24₁₀ = 11000₂."
+  },
+  {
+    ch: 1,
+    q: "Mã BCD 8421 của số thập phân 59₁₀ là:",
+    opts: ["0101 1001", "0011 1011", "0101 1011", "0110 1001"],
+    ans: 0,
+    exp: "Mã hóa từng chữ số sang 4 bit: 5 → 0101, 9 → 1001."
+  },
+  {
+    ch: 1,
+    q: "Trong mã BCD 8421, tổ hợp 4 bit nào sau đây KHÔNG hợp lệ?",
+    opts: ["1010", "0111", "1001", "0000"],
+    ans: 0,
+    exp: "BCD 8421 chỉ dùng 0000–1001 (0–9); các tổ hợp 1010–1111 không hợp lệ."
+  },
+  {
+    ch: 1,
+    q: "Chuyển số nhị phân 1011₂ sang mã Gray:",
+    opts: ["1110", "1100", "1010", "0110"],
+    ans: 0,
+    exp: "G₃ = B₃ = 1; G₂ = 1⊕0 = 1; G₁ = 0⊕1 = 1; G₀ = 1⊕1 = 0 → 1110."
+  },
+  {
+    ch: 1,
+    q: "Đặc điểm quan trọng nhất của mã Gray là:",
+    opts: [
+      "Hai từ mã liên tiếp chỉ khác nhau đúng 1 bit",
+      "Có trọng số cố định 8-4-2-1 ở mọi vị trí bit",
+      "Chuyển thẳng sang hệ thập lục phân nhanh hơn BCD",
+      "Tự sửa được mọi lỗi 2 bit trên đường truyền"
+    ],
+    ans: 0,
+    exp: "Vì hai giá trị kề nhau chỉ đổi 1 bit nên mã Gray tránh được lỗi chuyển tiếp (glitch) trong encoder/bìa K."
+  },
+  {
+    ch: 1,
+    q: "Mã quá 3 (Excess-3) của chữ số 4 và bit chẵn lẻ (parity chẵn) của chuỗi 1011001 lần lượt là:",
+    opts: ["0111 và 0", "0100 và 1", "0111 và 1", "0110 và 0"],
+    ans: 0,
+    exp: "Excess-3(4) = 4 + 3 = 7 = 0111. Chuỗi 1011001 có 4 bit 1 (đã chẵn) nên bit parity chẵn = 0."
+  },
+
+  // ===== CHƯƠNG 2: ĐẠI SỐ BOOLE, CỔNG LOGIC & BÌA KARNAUGH (20 câu) =====
+  {
+    ch: 2,
+    q: "Tối giản hàm logic f(A, B, C, D) theo dạng chính tắc 2 từ bìa Karnaugh sau:",
+    visual: kmapHTML("AB", "CD", ["00","01","11","10"], ["00","01","11","10"], [
+      ["0","","","0"],
+      ["0","","",""],
+      ["0","","",""],
+      ["0","0","",""]
+    ]),
+    opts: [
+      "f = (C + D).(A' + B + C).(A + B + D)",
+      "f = (C + D).(A' + C).(A + B + D)",
+      "f = (C' + D).(A' + B + C).(A + B + D)",
+      "f = (C + D').(A' + B + C).(A + B + D')"
+    ],
+    ans: 0,
+    exp: "Nhóm 4 số 0 ở cột CD=00 → (C+D); nhóm 2 số 0 (1000,1001) → (A'+B+C); nhóm 2 số 0 (0000,0010) → (A+B+D)."
+  },
+  {
+    ch: 2,
+    q: "Đơn giản biểu thức sau:\nX = (A' + B).(A + B')",
+    opts: [
+      "X = AB + A'B'",
+      "X = A'B + AB'",
+      "X = AB + A'",
+      "X = AB + B'"
+    ],
+    ans: 0,
+    exp: "Khai triển: A'A + A'B' + BA + BB' = 0 + A'B' + AB + 0 = AB + A'B' (cổng XNOR)."
+  },
+  {
+    ch: 2,
+    q: "Đơn giản biểu thức sau:\nX = A'BC + A'BC' + A'B'",
+    opts: ["X = A'", "X = A'B", "X = B'", "X = A' + B"],
+    ans: 0,
+    exp: "X = A'B(C + C') + A'B' = A'B + A'B' = A'(B + B') = A'."
+  },
+  {
+    ch: 2,
+    q: "Cho mạch logic sau với A = 1, B = 0, C = 1. Chọn đáp án đúng:",
+    visual: SVG_Q108,
+    opts: [
+      "F4 = 0; F5 = 1; F = 0",
+      "F4 = 0; F5 = 1; F = 1",
+      "F4 = 1; F5 = 0; F = 0",
+      "F4 = 1; F5 = 1; F = 1"
+    ],
+    ans: 0,
+    exp: "F1 = AND(1,0) = 0; F2 = NOR(1,0) = 0; F3 = NOT(1) = 0; F4 = OR(0,0) = 0; F5 = NAND(0,1) = 1; F = AND(0,1) = 0."
+  },
+  {
+    ch: 2,
+    q: "Đơn giản hàm logic sau sử dụng phương pháp biểu đồ Karnaugh:\nf(A, B, C) = Σm(0, 2, 3, 4, 6)",
+    opts: [
+      "f = C' + A'B",
+      "f = BC' + A'B",
+      "f = C + A'B'",
+      "f = AC' + AB"
+    ],
+    ans: 0,
+    exp: "Các minterm 0,2,4,6 đều có C = 0 (→ C'); nhóm (2,3) cho A'B → f = C' + A'B."
+  },
+  {
+    ch: 2,
+    q: "Đơn giản hàm logic sau sử dụng phương pháp biểu đồ Karnaugh:\nf(A, B, C) = ΠM(0, 2, 3, 4, 6)",
+    opts: [
+      "f = C(A + B')",
+      "f = C'(A + B')",
+      "f = C(A' + B')",
+      "f = C(A + B)"
+    ],
+    ans: 0,
+    exp: "Các ô 0 tại (0,2,4,6) cho thừa số C; ô 0 tại (2,3) cho thừa số (A + B') → f = C(A + B')."
+  },
+  {
+    ch: 2,
+    q: "Tối giản hàm logic f(A, B, C, D) theo dạng chính tắc 1 từ bìa Karnaugh sau:",
+    visual: kmapHTML("AB", "CD", ["00","01","11","10"], ["00","01","11","10"], [
+      ["","","",""],
+      ["1","","",""],
+      ["1","1","","1"],
+      ["1","1","",""]
+    ]),
+    opts: [
+      "f = AC' + BC'D' + ABD'",
+      "f = A'C' + BC'D' + ABD'",
+      "f = AC' + BCD' + ABD'",
+      "f = AC' + BC'D' + ABD"
+    ],
+    ans: 0,
+    exp: "Nhóm 4 ô (8,9,12,13) → AC'; nhóm 2 ô (4,12) → BC'D'; nhóm 2 ô (12,14) → ABD'."
+  },
+  {
+    ch: 2,
+    q: "Tối giản hàm logic f(A, B, C, D) theo dạng chính tắc 1 từ bìa Karnaugh sau:",
+    visual: kmapHTML("AB", "CD", ["00","01","11","10"], ["00","01","11","10"], [
+      ["1","1","",""],
+      ["1","1","1","1"],
+      ["","","",""],
+      ["","1","1",""]
+    ]),
+    opts: [
+      "f = A'C' + A'B + AB'D",
+      "f = A'C' + AB + AB'D",
+      "f = A'C' + A'B + ABD",
+      "f = AC' + A'B + AB'D"
+    ],
+    ans: 0,
+    exp: "Nhóm 4 ô (0,1,4,5) → A'C'; hàng AB=01 (4,5,6,7) → A'B; nhóm 2 ô (9,11) → AB'D."
+  },
+  {
+    ch: 2,
+    q: "Rút gọn hàm số sau sử dụng phương pháp bìa Karnaugh:\nF(A, B, C, D) = Σm(0,1,2,4,5,6,8,9,12,13,14)",
+    opts: [
+      "F = C' + A'D' + BD'",
+      "F = BC' + A'D' + BD'",
+      "F = AC' + A'D' + BD'",
+      "F = C' + A'D' + BD"
+    ],
+    ans: 0,
+    exp: "8 ô C=0 (0,1,4,5,8,9,12,13) → C'; 4 ô (0,2,4,6) → A'D'; 4 ô (4,6,12,14) → BD'."
+  },
+  {
+    ch: 2,
+    q: "Rút gọn hàm số sau sử dụng phương pháp bìa Karnaugh:\nF(A, B, C, D) = Σm(0,4,5,6,8,9) + d(10,11,12,13,14,15)",
+    opts: [
+      "F = A + C'D' + BC' + BD'",
+      "F = A + C'D' + BC' + BD",
+      "F = A + C'D' + BC + BD'",
+      "F = A + CD' + BC' + BD'"
+    ],
+    ans: 0,
+    exp: "Tận dụng toàn bộ tùy định d(10..15): 8 ô A=1 → A; (0,4,8,12) → C'D'; (4,5,12,13) → BC'; (4,6,12,14) → BD'."
+  },
+  {
+    ch: 2,
+    q: "Theo định lý De Morgan, biểu thức (A + B)' tương đương với:",
+    opts: ["A' · B'", "A' + B'", "(A · B)'", "A · B'"],
+    ans: 0,
+    exp: "Định lý De Morgan: phủ định của tổng bằng tích các phủ định (A + B)' = A'·B' và (A·B)' = A' + B'."
+  },
+  {
+    ch: 2,
+    q: "Rút gọn biểu thức Boole Y = A + A·B theo luật hấp thụ:",
+    opts: ["Y = A", "Y = B", "Y = A + B", "Y = A·B"],
+    ans: 0,
+    exp: "A + A·B = A(1 + B) = A·1 = A."
+  },
+  {
+    ch: 2,
+    q: "Rút gọn biểu thức Boole Y = A + A'·B:",
+    opts: ["Y = A + B", "Y = A' + B", "Y = A·B", "Y = A + B'"],
+    ans: 0,
+    exp: "Áp dụng luật phân phối: A + A'·B = (A + A')(A + B) = 1·(A + B) = A + B."
+  },
+  {
+    ch: 2,
+    q: "Cổng logic 2 đầu vào nào cho ngõ ra bằng 1 khi và chỉ khi hai đầu vào KHÁC nhau?",
+    opts: ["XOR", "XNOR", "NAND", "NOR"],
+    ans: 0,
+    exp: "Bảng chân lý cổng XOR: (0,0)→0; (0,1)→1; (1,0)→1; (1,1)→0."
+  },
+  {
+    ch: 2,
+    q: "Cổng logic 2 đầu vào nào cho ngõ ra bằng 1 khi và chỉ khi hai đầu vào GIỐNG nhau?",
+    opts: ["XNOR", "XOR", "AND", "OR"],
+    ans: 0,
+    exp: "XNOR là phủ định của XOR: ngõ ra = 1 khi (0,0) hoặc (1,1)."
+  },
+  {
+    ch: 2,
+    q: "Minterm m₅ của hàm 3 biến (A, B, C) tương ứng với tổ hợp 101 là:",
+    opts: ["A·B'·C", "A'·B·C'", "A' + B + C'", "A + B' + C"],
+    ans: 0,
+    exp: "Với Minterm (tích chuẩn): biến bằng 1 giữ nguyên, biến bằng 0 lấy bù → 101 là A·B'·C."
+  },
+  {
+    ch: 2,
+    q: "Maxterm M₅ của hàm 3 biến (A, B, C) tương ứng với tổ hợp 101 là:",
+    opts: ["A' + B + C'", "A + B' + C", "A·B'·C", "A'·B·C'"],
+    ans: 0,
+    exp: "Với Maxterm (tổng chuẩn): biến bằng 0 giữ nguyên, biến bằng 1 lấy bù → 101 là A' + B + C'."
+  },
+  {
+    ch: 2,
+    q: "Hai cổng logic được gọi là cổng vạn năng (universal gates) vì mỗi cổng đều có thể thực hiện mọi hàm logic bất kỳ là:",
+    opts: ["NAND và NOR", "AND và OR", "XOR và XNOR", "AND và NOT"],
+    ans: 0,
+    exp: "Chỉ cần riêng cổng NAND hoặc riêng cổng NOR có thể dựng được NOT, AND, OR và mọi mạch tổ hợp."
+  },
+  {
+    ch: 2,
+    q: "Bìa Karnaugh cho hàm logic 4 biến có tổng cộng bao nhiêu ô?",
+    opts: ["16 ô", "8 ô", "12 ô", "32 ô"],
+    ans: 0,
+    exp: "Số ô bìa Karnaugh n biến là 2ⁿ. Với n = 4 → 2⁴ = 16 ô."
+  },
+  {
+    ch: 2,
+    q: "Khi nhóm các ô trên bìa Karnaugh, số ô trong mỗi nhóm hợp lệ phải là:",
+    opts: [
+      "Lũy thừa của 2 (1, 2, 4, 8, 16…)",
+      "Số chẵn bất kỳ (2, 4, 6, 8…)",
+      "Bội số của 3 (3, 6, 9…)",
+      "Số ô tùy ý miễn sao liền kề"
+    ],
+    ans: 0,
+    exp: "Chỉ nhóm gồm 2ᵏ ô kề nhau theo mã Gray mới triệt tiêu được đúng k biến."
+  },
+
+  // ===== CHƯƠNG 3: MẠCH LOGIC TỔ HỢP (24 câu) =====
+  {
+    ch: 3,
+    q: "Mạch logic tổ hợp là mạch:",
+    opts: [
+      "Có tín hiệu ở đầu ra phụ thuộc vào tín hiệu ở đầu vào của mạch tại thời điểm đang xét",
+      "Có tín hiệu ở đầu ra không chỉ phụ thuộc vào tín hiệu đầu vào mà còn phụ thuộc vào trạng thái của mạch tại thời điểm đang xét",
+      "Có tín hiệu ở đầu ra phụ thuộc vào tín hiệu ở đầu vào và trạng thái trước đó của mạch",
+      "Không có đáp án đúng"
+    ],
+    ans: 0,
+    exp: "Mạch tổ hợp không có phần tử nhớ nên ngõ ra chỉ phụ thuộc tổ hợp ngõ vào hiện tại."
+  },
+  {
+    ch: 3,
+    q: "Bộ giải mã BCD 8421 sang thập phân thực hiện biến đổi:",
+    opts: [
+      "Đầu vào BCD 8421 thành đầu ra thập phân",
+      "Đầu vào BCD 8421 thành đầu ra thập lục phân",
+      "Đầu vào thập phân thành đầu ra BCD 8421",
+      "Đầu vào thập lục phân thành đầu ra BCD 8421"
+    ],
+    ans: 0,
+    exp: "Decoder BCD-to-Decimal nhận 4 đường mã BCD 8421 và kích hoạt 1 trong 10 ngõ ra thập phân (0–9)."
+  },
+  {
+    ch: 3,
+    q: "Bộ ghép kênh (Multiplexer) thực hiện chức năng gì?",
+    opts: [
+      "Ghép đồng thời một hoặc nhiều lối vào với một lối ra",
+      "Ghép đồng thời một lối vào với một hoặc nhiều lối ra",
+      "Ghép một lối vào với một lối ra",
+      "Ghép nhiều lối vào với nhiều lối ra"
+    ],
+    ans: 0,
+    exp: "MUX chọn 1 trong nhiều ngõ vào dữ liệu đưa ra duy nhất 1 ngõ ra dựa theo các bit chọn (select)."
+  },
+  {
+    ch: 3,
+    q: "Cổng nào sau đây được xem như là 1 bộ cộng bán phần (half adder) cho ngõ ra Tổng?",
+    opts: ["XOR", "XNOR", "NAND", "NOR"],
+    ans: 0,
+    exp: "Ở bộ cộng bán phần, bit tổng S = A ⊕ B (cổng XOR) và bit nhớ C_out = A·B (cổng AND)."
+  },
+  {
+    ch: 3,
+    q: "Sơ đồ logic sau mô tả cổng logic nào?",
+    visual: SVG_Q135,
+    opts: ["XOR", "XNOR", "NOR", "NAND"],
+    ans: 0,
+    exp: "Biểu thức ngõ ra là X = A·B' + A'·B, chính là cổng XOR."
+  },
+  {
+    ch: 3,
+    q: "Một mạch ghép kênh thì số lượng đầu vào dữ liệu so với đầu ra luôn:",
+    opts: ["Nhiều hơn", "Ít hơn", "Bằng nhau", "Nhiều hơn hoặc bằng"],
+    ans: 0,
+    exp: "Bộ ghép kênh (MUX) có 2ⁿ đầu vào dữ liệu và chỉ 1 đầu ra (2ⁿ > 1)."
+  },
+  {
+    ch: 3,
+    q: "Một bộ cộng đầy đủ (Full Adder) được tạo ra từ:",
+    opts: [
+      "Hai bộ cộng bán phần, một cổng OR",
+      "Một bộ cộng bán phần, hai cổng OR",
+      "Hai bộ cộng bán phần, hai cổng OR",
+      "Một bộ cộng bán phần, hai cổng XOR"
+    ],
+    ans: 0,
+    exp: "2 Half Adder tạo tổng S = A⊕B⊕C_in; 1 cổng OR gộp hai bit nhớ thành C_out."
+  },
+  {
+    ch: 3,
+    q: "Một bộ ghép kênh có các thành phần nào?",
+    opts: [
+      "Một kênh dữ liệu đầu ra, nhiều kênh dữ liệu đầu vào và các kênh chọn đầu vào",
+      "Một kênh dữ liệu đầu vào và nhiều kênh dữ liệu đầu ra",
+      "Nhiều kênh dữ liệu đầu vào và một kênh dữ liệu đầu ra (không có kênh chọn)",
+      "Một kênh dữ liệu đầu ra và nhiều kênh chọn đầu vào"
+    ],
+    ans: 0,
+    exp: "MUX gồm 2ⁿ ngõ vào dữ liệu, n đường chọn kênh (select) và 1 ngõ ra dữ liệu."
+  },
+  {
+    ch: 3,
+    q: "Một bộ ghép kênh có thể được sử dụng trong:",
+    opts: [
+      "Bộ ghép với LED 7 thanh",
+      "Máy trạng thái",
+      "Flip-Flop",
+      "Bộ đếm"
+    ],
+    ans: 0,
+    exp: "Kỹ thuật quét LED 7 thanh dùng bộ ghép kênh để chia sẻ đường dữ liệu giải mã."
+  },
+  {
+    ch: 3,
+    q: "Biểu thức đầu ra X của mạch tổ hợp logic sau là gì?",
+    visual: SVG_Q142,
+    opts: [
+      "(A + B)C + D",
+      "A + BC + D",
+      "(A + B + C)D",
+      "(AC + BC)D"
+    ],
+    ans: 0,
+    exp: "Cổng OR thứ nhất cho (A + B), nhân với C qua cổng AND thành (A + B)C, cộng D qua OR thứ hai được (A + B)C + D."
+  },
+  {
+    ch: 3,
+    q: "Một bộ ghép kênh 32-1 có:",
+    opts: [
+      "32 đầu vào, 1 đầu ra và 5 bit điều khiển",
+      "32 đầu ra, 1 đầu vào và 5 bit điều khiển",
+      "5 đầu vào, 1 bit điều khiển và 32 đầu ra",
+      "5 đầu vào, 32 bit điều khiển và 1 đầu ra"
+    ],
+    ans: 0,
+    exp: "MUX 32-1 có 32 ngõ vào, 1 ngõ ra và log₂(32) = 5 bit chọn kênh."
+  },
+  {
+    ch: 3,
+    q: "Trong các mạch logic sau, mạch nào là mạch tổ hợp?",
+    opts: ["Bộ ghép kênh", "Bộ thanh ghi dịch", "Bộ đếm", "Flip-flop"],
+    ans: 0,
+    exp: "Bộ ghép kênh không có bộ nhớ; thanh ghi dịch, bộ đếm và flip-flop đều là mạch tuần tự."
+  },
+  {
+    ch: 3,
+    q: "Một mạch tổ hợp logic bất kỳ có thể được thiết kế chỉ sử dụng cổng nào sau đây?",
+    opts: ["NOR", "AND", "OR", "XOR"],
+    ans: 0,
+    exp: "NOR là cổng vạn năng (universal gate) nên có thể thực hiện mọi hàm Boole."
+  },
+  {
+    ch: 3,
+    q: "Trong các cổng sau, cổng nào có thể dùng duy nhất nó để thiết kế mọi mạch tổ hợp logic?",
+    opts: ["NAND", "AND", "OR", "XOR"],
+    ans: 0,
+    exp: "NAND cũng là cổng vạn năng tương tự NOR."
+  },
+  {
+    ch: 3,
+    q: "Số lượng cổng AND và OR hai đầu vào cần thiết để thực hiện biểu thức logic Y = AB + BC + CD là bao nhiêu?",
+    opts: ["3, 2", "2, 3", "2, 1", "3, 1"],
+    ans: 0,
+    exp: "Cần 3 cổng AND (AB, BC, CD) và 2 cổng OR 2 ngõ vào để cộng 3 tích lại."
+  },
+  {
+    ch: 3,
+    q: "Một bộ ghép kênh 8-1 cần ít nhất bao nhiêu bit lựa chọn kênh?",
+    opts: ["3", "1", "2", "4"],
+    ans: 0,
+    exp: "2³ = 8 nên cần ít nhất 3 bit chọn."
+  },
+  {
+    ch: 3,
+    q: "Trong các mạch logic sau, mạch nào KHÔNG phải là mạch tổ hợp?",
+    opts: ["Bộ đếm", "Bộ cộng bán phần", "Bộ tách kênh", "Bộ ghép kênh"],
+    ans: 0,
+    exp: "Bộ đếm phải lưu trạng thái hiện tại nên là mạch logic tuần tự."
+  },
+  {
+    ch: 3,
+    q: "Một bộ ghép kênh 16-1 cần ít nhất bao nhiêu bit lựa chọn kênh?",
+    opts: ["4", "2", "3", "5"],
+    ans: 0,
+    exp: "2⁴ = 16 nên cần ít nhất 4 bit chọn."
+  },
+  {
+    ch: 3,
+    q: "Trong một mạch tổ hợp thì đầu ra phụ thuộc vào:",
+    opts: [
+      "Đầu vào hiện tại",
+      "Đầu ra trước đó",
+      "Đầu vào trước đó",
+      "Đầu ra trước đó và đầu vào hiện tại"
+    ],
+    ans: 0,
+    exp: "Đặc trưng cốt lõi của mạch tổ hợp là không phụ thuộc lịch sử."
+  },
+  {
+    ch: 3,
+    q: "Công thức đầu ra bit nhớ C_out của một bộ cộng bán phần (Half Adder) với hai đầu vào A và B là:",
+    opts: ["C_out = A · B", "C_out = A ⊕ B", "C_out = A + B", "C_out = A' · B"],
+    ans: 0,
+    exp: "Chỉ khi A = 1 và B = 1 thì tổng bằng 10₂ nên có bit nhớ C_out = A·B."
+  },
+  {
+    ch: 3,
+    q: "Biểu thức ngõ ra Tổng (S) và Nhớ ra (C_out) của bộ cộng đầy đủ (Full Adder) với A, B, C_in là:",
+    opts: [
+      "S = A ⊕ B ⊕ C_in ; C_out = AB + C_in(A ⊕ B)",
+      "S = A + B + C_in ; C_out = A·B·C_in",
+      "S = (A ⊕ B)' ⊕ C_in ; C_out = AB + C_in",
+      "S = A ⊕ B ; C_out = (A + B)·C_in"
+    ],
+    ans: 0,
+    exp: "Full Adder thực hiện cộng 3 bit: S bằng 1 khi lẻ bit 1; C_out bằng 1 khi có từ 2 bit 1 trở lên."
+  },
+  {
+    ch: 3,
+    q: "Một bộ giải mã (Decoder) 3 sang 8 có đặc điểm:",
+    opts: [
+      "3 ngõ vào, 8 ngõ ra; mỗi thời điểm chỉ có 1 ngõ ra tích cực",
+      "8 ngõ vào, 3 ngõ ra nhị phân",
+      "3 ngõ vào, 8 ngõ ra đều tích cực cùng lúc",
+      "3 bit chọn và 1 ngõ ra duy nhất"
+    ],
+    ans: 0,
+    exp: "Decoder n sang 2ⁿ giải mã tổ hợp n bit thành duy nhất 1 ngõ ra tích cực tương ứng."
+  },
+  {
+    ch: 3,
+    q: "Bộ tách kênh (DEMUX) 1-16 có bao nhiêu bit chọn kênh và bao nhiêu đầu ra?",
+    opts: [
+      "4 bit chọn, 16 đầu ra",
+      "16 bit chọn, 4 đầu ra",
+      "3 bit chọn, 16 đầu ra",
+      "4 bit chọn, 1 đầu ra"
+    ],
+    ans: 0,
+    exp: "DEMUX 1-2ⁿ có 1 ngõ vào dữ liệu, n bit chọn (log₂16 = 4) và 2ⁿ ngõ ra."
+  },
+  {
+    ch: 3,
+    q: "Trong bộ mã hóa ưu tiên (Priority Encoder) 8 sang 3, nếu cả ngõ vào D₃ và D₆ cùng tích cực thì ngõ ra là mã của:",
+    opts: ["D₆ (110)", "D₃ (011)", "000", "Không xác định"],
+    ans: 0,
+    exp: "Priority Encoder luôn ưu tiên ngõ vào có chỉ số (trọng số) cao nhất đang tích cực."
+  },
+
+  // ===== CHƯƠNG 4: FLIP-FLOP, BỘ ĐẾM & THANH GHI (16 câu) =====
+  {
+    ch: 4,
+    q: "Điểm khác biệt cơ bản của mạch logic tuần tự so với mạch tổ hợp là:",
+    opts: [
+      "Đầu ra phụ thuộc cả đầu vào hiện tại và trạng thái trước đó",
+      "Đầu ra chỉ phụ thuộc vào tín hiệu xung nhịp clock",
+      "Không thể thiết kế bằng cổng NAND/NOR",
+      "Luôn có nhiều đầu ra hơn đầu vào"
+    ],
+    ans: 0,
+    exp: "Mạch tuần tự chứa phần tử nhớ (Latch/Flip-Flop) nên phụ thuộc lịch sử trạng thái."
+  },
+  {
+    ch: 4,
+    q: "Với chốt/Flip-Flop SR tích cực mức cao, tổ hợp ngõ vào nào là trạng thái cấm (không xác định)?",
+    opts: ["S = 1, R = 1", "S = 0, R = 0", "S = 1, R = 0", "S = 0, R = 1"],
+    ans: 0,
+    exp: "Khi S=1, R=1 đồng thời yêu cầu đặt và xóa, làm Q và Q' đều về 0 (vi phạm tính bù nhau)."
+  },
+  {
+    ch: 4,
+    q: "Với Flip-Flop JK đồng bộ, khi J = 1 và K = 1 tại cạnh xung clock tích cực, ngõ ra Q sẽ:",
+    opts: [
+      "Đảo trạng thái (Q⁺ = Q')",
+      "Giữ nguyên trạng thái (Q⁺ = Q)",
+      "Luôn lên mức 1 (Set)",
+      "Rơi vào trạng thái cấm"
+    ],
+    ans: 0,
+    exp: "Flip-Flop JK khắc phục trạng thái cấm của SR bằng chế độ Toggle (đảo trạng thái)."
+  },
+  {
+    ch: 4,
+    q: "Phương trình đặc trưng của Flip-Flop D là:",
+    opts: ["Q⁺ = D", "Q⁺ = D'", "Q⁺ = D ⊕ Q", "Q⁺ = D·Q"],
+    ans: 0,
+    exp: "Ngõ ra Q của Flip-Flop D chốt đúng giá trị tại ngõ vào D sau cạnh xung clock."
+  },
+  {
+    ch: 4,
+    q: "Phương trình đặc trưng của Flip-Flop T là:",
+    opts: ["Q⁺ = T ⊕ Q", "Q⁺ = T", "Q⁺ = T·Q", "Q⁺ = T + Q"],
+    ans: 0,
+    exp: "T = 0 thì giữ nguyên (Q⁺ = Q); T = 1 thì đảo trạng thái (Q⁺ = Q')."
+  },
+  {
+    ch: 4,
+    q: "Phương trình đặc trưng của Flip-Flop JK là:",
+    opts: [
+      "Q⁺ = J·Q' + K'·Q",
+      "Q⁺ = J'·Q + K·Q'",
+      "Q⁺ = J·Q + K'·Q'",
+      "Q⁺ = J ⊕ K"
+    ],
+    ans: 0,
+    exp: "Thử lại: J=K=0 → Q; J=1,K=0 → 1; J=0,K=1 → 0; J=K=1 → Q'."
+  },
+  {
+    ch: 4,
+    q: "Để biến một Flip-Flop JK thành Flip-Flop T, ta nối:",
+    opts: ["J = K = T", "J = T, K = T'", "J = T, K = 0", "J = 1, K = T"],
+    ans: 0,
+    exp: "Khi J = K = T: T=0 → giữ nguyên; T=1 → đảo trạng thái, đúng đặc tính Flip-Flop T."
+  },
+  {
+    ch: 4,
+    q: "Để biến một Flip-Flop JK thành Flip-Flop D, ta nối:",
+    opts: ["J = D và K = D'", "J = K = D", "J = D' và K = D", "J = D và K = 1"],
+    ans: 0,
+    exp: "D=0 → (J=0,K=1) → Q⁺=0; D=1 → (J=1,K=0) → Q⁺=1."
+  },
+  {
+    ch: 4,
+    q: "Hai ngõ vào bất đồng bộ PRESET (PRE) và CLEAR (CLR) của Flip-Flop có đặc điểm:",
+    opts: [
+      "Tác động ngay lập tức, không phụ thuộc xung clock",
+      "Chỉ có hiệu lực tại cạnh lên của xung clock",
+      "Dùng để chia đôi tần số xung clock",
+      "Chỉ hoạt động khi J = K = 1"
+    ],
+    ans: 0,
+    exp: "PRE đặt Q=1, CLR xóa Q=0 ngay tức thì với mức ưu tiên cao hơn ngõ vào đồng bộ và clock."
+  },
+  {
+    ch: 4,
+    q: "Theo bảng kích thích của Flip-Flop JK, để trạng thái chuyển từ Q = 0 sang Q⁺ = 1 cần:",
+    opts: ["J = 1, K = X", "J = 0, K = X", "J = X, K = 1", "J = X, K = 0"],
+    ans: 0,
+    exp: "Có thể Set (J=1,K=0) hoặc Toggle (J=1,K=1) → J = 1, K = X (tùy định)."
+  },
+  {
+    ch: 4,
+    q: "Theo bảng kích thích của Flip-Flop JK, để trạng thái chuyển từ Q = 1 sang Q⁺ = 0 cần:",
+    opts: ["J = X, K = 1", "J = 1, K = X", "J = 0, K = X", "J = X, K = 0"],
+    ans: 0,
+    exp: "Có thể Reset (J=0,K=1) hoặc Toggle (J=1,K=1) → J = X, K = 1."
+  },
+  {
+    ch: 4,
+    q: "Số Flip-Flop tối thiểu cần để thiết kế bộ đếm MOD-10 (đếm thập phân 0→9) là:",
+    opts: ["4", "3", "5", "10"],
+    ans: 0,
+    exp: "2³ = 8 < 10 ≤ 16 = 2⁴ nên cần tối thiểu 4 Flip-Flop."
+  },
+  {
+    ch: 4,
+    q: "Bộ đếm nhị phân 4 bit bất đồng bộ (không rút gọn) có hệ số đếm (MOD) và tần số ngõ ra MSB là:",
+    opts: [
+      "MOD-16, tần số f_out = f_clk / 16",
+      "MOD-8, tần số f_out = f_clk / 8",
+      "MOD-15, tần số f_out = f_clk / 15",
+      "MOD-4, tần số f_out = f_clk / 4"
+    ],
+    ans: 0,
+    exp: "4 Flip-Flop tạo 2⁴ = 16 trạng thái (0000→1111) và đóng vai trò mạch chia tần cho 16."
+  },
+  {
+    ch: 4,
+    q: "Thanh ghi dịch nhận dữ liệu theo kiểu nối tiếp và đưa dữ liệu ra song song được gọi là:",
+    opts: ["SIPO", "SISO", "PISO", "PIPO"],
+    ans: 0,
+    exp: "SIPO = Serial-In Parallel-Out (vào nối tiếp, ra song song)."
+  },
+  {
+    ch: 4,
+    q: "Khác biệt giữa mô hình máy trạng thái Moore và Mealy là:",
+    opts: [
+      "Ngõ ra Moore chỉ phụ thuộc trạng thái hiện tại; Mealy phụ thuộc cả trạng thái và ngõ vào hiện tại",
+      "Ngõ ra Moore phụ thuộc ngõ vào; Mealy chỉ phụ thuộc trạng thái",
+      "Máy Moore không cần xung clock còn Mealy cần",
+      "Máy Mealy luôn cần nhiều Flip-Flop hơn Moore"
+    ],
+    ans: 0,
+    exp: "Moore: Y = g(Q); Mealy: Y = g(Q, X)."
+  },
+  {
+    ch: 4,
+    q: "Một bộ đếm vòng xoắn (Johnson counter) gồm 4 Flip-Flop có bao nhiêu trạng thái trong một chu trình đếm?",
+    opts: ["8 trạng thái", "4 trạng thái", "16 trạng thái", "6 trạng thái"],
+    ans: 0,
+    exp: "Johnson counter với n Flip-Flop có 2n trạng thái (với n=4 là 8), còn Ring counter có n trạng thái."
+  },
+
+  // ===== CHƯƠNG 5: BỘ NHỚ, PLD & ADC/DAC (8 câu) =====
+  {
+    ch: 5,
+    q: "Loại bộ nhớ bán dẫn nào bị mất toàn bộ dữ liệu khi ngắt nguồn điện (volatile)?",
+    opts: ["RAM", "ROM", "EPROM", "EEPROM"],
+    ans: 0,
+    exp: "RAM (SRAM, DRAM) là bộ nhớ khả biến, mất dữ liệu khi mất nguồn."
+  },
+  {
+    ch: 5,
+    q: "So sánh chính xác giữa SRAM và DRAM là:",
+    opts: [
+      "SRAM dùng Flip-Flop (nhanh, không cần làm tươi); DRAM dùng tụ điện (mật độ cao, phải làm tươi)",
+      "DRAM dùng Flip-Flop và nhanh hơn SRAM",
+      "SRAM phải liên tục làm tươi (refresh) còn DRAM thì không",
+      "Cả SRAM và DRAM đều là bộ nhớ chỉ đọc"
+    ],
+    ans: 0,
+    exp: "Tụ điện trong DRAM bị rò điện tích theo thời gian nên bắt buộc phải refresh định kỳ."
+  },
+  {
+    ch: 5,
+    q: "Một chip nhớ có 10 đường địa chỉ (A₀–A₉) và 8 đường dữ liệu (D₀–D₇) có dung lượng là:",
+    opts: ["1024 × 8 bit (1 KB)", "1024 × 10 bit", "512 × 8 bit", "80 bit"],
+    ans: 0,
+    exp: "Số ô nhớ = 2¹⁰ = 1024; độ rộng mỗi ô = 8 bit = 1 byte → 1 KB."
+  },
+  {
+    ch: 5,
+    q: "Loại bộ nhớ chỉ đọc có thể xóa dữ liệu bằng tia cực tím (UV) để nạp lại là:",
+    opts: ["EPROM", "PROM", "Mask ROM", "EEPROM"],
+    ans: 0,
+    exp: "EPROM xóa bằng tia UV qua cửa sổ thạch anh; EEPROM/Flash xóa bằng tín hiệu điện."
+  },
+  {
+    ch: 5,
+    q: "Điểm khác nhau giữa hai vi mạch logic khả trình PAL và PLA là:",
+    opts: [
+      "PAL có mảng AND khả trình, OR cố định; PLA có cả AND và OR khả trình",
+      "PAL có cả AND và OR khả trình; PLA chỉ có OR khả trình",
+      "PLA có mảng AND cố định, OR khả trình",
+      "PAL là bộ nhớ RAM còn PLA là bộ nhớ ROM"
+    ],
+    ans: 0,
+    exp: "Vì PAL cố định mảng OR nên tốc độ nhanh và rẻ hơn; PLA linh hoạt hơn khi chia sẻ tích."
+  },
+  {
+    ch: 5,
+    q: "Bộ chuyển đổi số – tương tự (DAC) có độ phân giải 8 bit sẽ có tổng cộng bao nhiêu mức mã đầu vào/mức đầu ra?",
+    opts: ["256 mức", "255 mức", "128 mức", "512 mức"],
+    ans: 0,
+    exp: "Với n = 8 bit, số mức là 2⁸ = 256 (từ 0 đến 255, tức 255 bước nhảy)."
+  },
+  {
+    ch: 5,
+    q: "Một DAC 8 bit có điện áp tham chiếu đầy thang V_ref = 5,1 V. Bước nhảy điện áp (độ phân giải) theo công thức V_ref / (2ⁿ − 1) là:",
+    opts: ["0,02 V (20 mV)", "0,05 V (50 mV)", "0,01 V (10 mV)", "0,2 V (200 mV)"],
+    ans: 0,
+    exp: "5,1 / (2⁸ − 1) = 5,1 / 255 = 0,02 V = 20 mV."
+  },
+  {
+    ch: 5,
+    q: "Trong các cấu trúc bộ chuyển đổi tương tự – số (ADC) sau, loại nào có tốc độ chuyển đổi NHANH nhất?",
+    opts: [
+      "ADC song song (Flash ADC)",
+      "ADC xấp xỉ liên tiếp (SAR)",
+      "ADC tích phân hai sườn (Dual-Slope)",
+      "ADC đếm bậc thang (Counter)"
+    ],
+    ans: 0,
+    exp: "Flash ADC dùng 2ⁿ − 1 bộ so sánh chạy song song nên cho kết quả ngay trong 1 chu kỳ."
+  }
+];
+
+const KEY_LABELS = ["A", "B", "C", "D"];
+const STORAGE_KEY = "kts_exam_state_v1";
+
+let state = {
+  chapter: 0,
+  mode: "single", // "single" | "all"
+  deck: [],       // [{ qi, optsOrder:[0,1,2,3], picked: null | idxInOrder }]
+  current: 0,
+  showSummary: false,
+  theme: "light"
+};
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildDeck(chapterIdx, onlyQuestionIndices = null) {
+  let indices = onlyQuestionIndices
+    ? onlyQuestionIndices.slice()
+    : QUESTIONS.map((q, i) => (chapterIdx === 0 || q.ch === chapterIdx ? i : -1)).filter(i => i >= 0);
+  indices = shuffle(indices);
+  return indices.map(qi => ({
+    qi,
+    optsOrder: shuffle(QUESTIONS[qi].opts.map((_, k) => k)),
+    picked: null
+  }));
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (_) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const saved = JSON.parse(raw);
+    if (saved && Array.isArray(saved.deck) && saved.deck.length > 0 && saved.deck.every(d => QUESTIONS[d.qi])) {
+      state = Object.assign(state, saved);
+      return true;
+    }
+  } catch (_) {}
+  return false;
+}
+
+function countStats() {
+  let ok = 0, bad = 0;
+  for (const item of state.deck) {
+    if (item.picked === null) continue;
+    const origIdx = item.optsOrder[item.picked];
+    if (origIdx === QUESTIONS[item.qi].ans) ok++;
+    else bad++;
+  }
+  return { ok, bad, done: ok + bad, total: state.deck.length };
+}
+
+function updateHeader() {
+  const { ok, bad, done, total } = countStats();
+  document.getElementById("statOk").textContent = ok;
+  document.getElementById("statBad").textContent = bad;
+  document.getElementById("statDone").textContent = done;
+  document.getElementById("statTotal").textContent = total;
+  document.getElementById("progressBar").style.width = (total ? (done / total) * 100 : 0) + "%";
+  document.getElementById("sideCount").textContent = `${done}/${total}`;
+  document.getElementById("viewModeBtn").textContent = state.mode === "single" ? "Chế độ: Từng câu" : "Chế độ: Tất cả câu";
+  document.documentElement.setAttribute("data-theme", state.theme);
+  document.getElementById("themeBtn").textContent = state.theme === "dark" ? "☀️" : "🌙";
+}
+
+function renderChapterChips() {
+  const el = document.getElementById("chapterChips");
+  el.innerHTML = "";
+  CHAPTERS.forEach((name, idx) => {
+    const cnt = idx === 0 ? QUESTIONS.length : QUESTIONS.filter(q => q.ch === idx).length;
+    const btn = document.createElement("button");
+    btn.className = "chip" + (state.chapter === idx ? " active" : "");
+    btn.textContent = idx === 0 ? `${name} (${cnt})` : `Ch.${idx} (${cnt})`;
+    btn.title = name;
+    btn.onclick = () => {
+      state.chapter = idx;
+      state.deck = buildDeck(idx);
+      state.current = 0;
+      state.showSummary = false;
+      saveState();
+      render();
+    };
+    el.appendChild(btn);
+  });
+}
+
+function renderJumpGrid() {
+  const el = document.getElementById("jumpGrid");
+  el.innerHTML = "";
+  state.deck.forEach((item, pos) => {
+    const btn = document.createElement("button");
+    btn.className = "jump-btn";
+    if (pos === state.current && state.mode === "single" && !state.showSummary) btn.classList.add("current");
+    if (item.picked !== null) {
+      const ok = item.optsOrder[item.picked] === QUESTIONS[item.qi].ans;
+      btn.classList.add(ok ? "ok" : "bad");
+    }
+    btn.textContent = pos + 1;
+    btn.onclick = () => {
+      state.showSummary = false;
+      state.current = pos;
+      saveState();
+      render();
+      if (state.mode === "all") {
+        const card = document.getElementById("qcard-" + pos);
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    };
+    el.appendChild(btn);
+  });
+}
+
+function pickOption(deckPos, optPos) {
+  const item = state.deck[deckPos];
+  if (!item || item.picked !== null) return;
+  item.picked = optPos;
+  saveState();
+  render();
+}
+
+function buildQuestionCard(deckPos) {
+  const item = state.deck[deckPos];
+  const q = QUESTIONS[item.qi];
+  const card = document.createElement("article");
+  card.className = "card q-card";
+  card.id = "qcard-" + deckPos;
+
+  const meta = document.createElement("div");
+  meta.className = "q-meta";
+  meta.innerHTML = `<span class="q-index">Câu ${deckPos + 1} / ${state.deck.length}</span><span class="q-chapter">${CHAPTERS[q.ch]}</span>`;
+  card.appendChild(meta);
+
+  const qt = document.createElement("p");
+  qt.className = "q-text";
+  qt.textContent = q.q;
+  card.appendChild(qt);
+
+  if (q.visual) {
+    const vis = document.createElement("div");
+    vis.className = "q-visual";
+    vis.innerHTML = q.visual;
+    card.appendChild(vis);
+  }
+
+  const optsWrap = document.createElement("div");
+  optsWrap.className = "options";
+  const answered = item.picked !== null;
+  const correctOptPos = item.optsOrder.indexOf(q.ans);
+
+  item.optsOrder.forEach((origIdx, optPos) => {
+    const btn = document.createElement("button");
+    btn.className = "opt-btn";
+    if (answered) {
+      btn.disabled = true;
+      if (optPos === correctOptPos) btn.classList.add("correct");
+      else if (optPos === item.picked) btn.classList.add("wrong");
+    }
+    const status = answered
+      ? (optPos === correctOptPos ? "✓ Đúng" : (optPos === item.picked ? "✕ Sai" : ""))
+      : "";
+    btn.innerHTML = `
+      <span class="opt-key">${KEY_LABELS[optPos]}</span>
+      <span>${q.opts[origIdx]}</span>
+      ${status ? `<span class="opt-status">${status}</span>` : ""}
+    `;
+    if (!answered) btn.onclick = () => pickOption(deckPos, optPos);
+    optsWrap.appendChild(btn);
+  });
+  card.appendChild(optsWrap);
+
+  if (answered) {
+    const isOk = item.picked === correctOptPos;
+    const fb = document.createElement("div");
+    fb.className = "feedback " + (isOk ? "ok" : "bad");
+    fb.innerHTML = isOk
+      ? `<strong class="title-ok">✓ Chính xác!</strong> ${q.exp}`
+      : `<strong class="title-bad">✕ Chưa đúng!</strong> Đáp án đúng là <strong>${KEY_LABELS[correctOptPos]}. ${q.opts[q.ans]}</strong>.<br>${q.exp}`;
+    card.appendChild(fb);
+  }
+
+  if (state.mode === "single") {
+    const nav = document.createElement("div");
+    nav.className = "nav-row";
+    const left = document.createElement("div");
+    left.style.display = "flex";
+    left.style.gap = "8px";
+    const prev = document.createElement("button");
+    prev.className = "icon-btn";
+    prev.textContent = "← Câu trước";
+    prev.disabled = deckPos === 0;
+    prev.onclick = () => { state.current = Math.max(0, deckPos - 1); saveState(); render(); };
+    const next = document.createElement("button");
+    next.className = "icon-btn primary";
+    if (deckPos === state.deck.length - 1) {
+      next.textContent = "Xem tổng kết →";
+      next.onclick = () => { state.showSummary = true; saveState(); render(); };
+    } else {
+      next.textContent = "Câu tiếp theo →";
+      next.onclick = () => { state.current = deckPos + 1; saveState(); render(); };
+    }
+    left.appendChild(prev);
+    left.appendChild(next);
+    const hint = document.createElement("span");
+    hint.className = "shortcut-hint";
+    hint.textContent = "Phím tắt: A–D (hoặc 1–4) chọn • ←/→ chuyển câu";
+    nav.appendChild(left);
+    nav.appendChild(hint);
+    card.appendChild(nav);
+  }
+
+  return card;
+}
+
+function renderSummary() {
+  const { ok, bad, done, total } = countStats();
+  const skip = total - done;
+  const pct = total ? Math.round((ok / total) * 100) : 0;
+  const score10 = total ? ((ok / total) * 10).toFixed(2) : "0.00";
+
+  let chBreakdown = "";
+  for (let c = 1; c <= 5; c++) {
+    const inCh = state.deck.filter(item => QUESTIONS[item.qi].ch === c);
+    if (!inCh.length) continue;
+    const okCh = inCh.filter(item => item.picked !== null && item.optsOrder[item.picked] === QUESTIONS[item.qi].ans).length;
+    const p = Math.round((okCh / inCh.length) * 100);
+    chBreakdown += `
+      <div class="ch-row">
+        <div class="ch-head"><span>${CHAPTERS[c]}</span><span>${okCh}/${inCh.length} đúng (${p}%)</span></div>
+        <div class="ch-bar"><div class="ch-fill" style="width:${p}%"></div></div>
+      </div>
+    `;
+  }
+
+  const wrongIndices = state.deck
+    .filter(item => item.picked !== null && item.optsOrder[item.picked] !== QUESTIONS[item.qi].ans)
+    .map(item => item.qi);
+
+  const area = document.getElementById("summaryArea");
+  area.innerHTML = `
+    <h2 style="margin:0 0 6px;">Tổng kết bài làm</h2>
+    <p style="margin:0;color:var(--muted);font-size:0.95rem;">
+      Đã hoàn thành <strong>${done}/${total}</strong> câu • Điểm quy đổi thang 10: <strong>${score10} / 10</strong> (${pct}%).
+    </p>
+    <div class="summary-hero">
+      <div class="sum-box ok"><div class="sum-num">${ok}</div><div class="sum-lbl">Câu đúng</div></div>
+      <div class="sum-box bad"><div class="sum-num">${bad}</div><div class="sum-lbl">Câu sai</div></div>
+      <div class="sum-box"><div class="sum-num">${skip}</div><div class="sum-lbl">Chưa làm</div></div>
+      <div class="sum-box"><div class="sum-num">${score10}</div><div class="sum-lbl">Điểm / 10</div></div>
+    </div>
+    <h3 style="margin:0 0 12px;font-size:1rem;">Kết quả theo từng chương</h3>
+    ${chBreakdown}
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;">
+      <button class="icon-btn primary" id="sumBack">← Quay lại làm tiếp</button>
+      ${wrongIndices.length ? `<button class="icon-btn" id="sumRetryWrong">↻ Ôn lại ${wrongIndices.length} câu sai</button>` : ""}
+      <button class="icon-btn" id="sumShuffleAll">🔀 Xáo trộn & làm lại toàn bộ</button>
+    </div>
+  `;
+
+  document.getElementById("sumBack").onclick = () => {
+    state.showSummary = false;
+    saveState();
+    render();
+  };
+  const rw = document.getElementById("sumRetryWrong");
+  if (rw) {
+    rw.onclick = () => {
+      state.deck = buildDeck(state.chapter, wrongIndices);
+      state.current = 0;
+      state.showSummary = false;
+      saveState();
+      render();
+    };
+  }
+  document.getElementById("sumShuffleAll").onclick = () => {
+    state.deck = buildDeck(state.chapter);
+    state.current = 0;
+    state.showSummary = false;
+    saveState();
+    render();
+  };
+}
+
+function render() {
+  updateHeader();
+  renderChapterChips();
+  renderJumpGrid();
+
+  const quizLayout = document.getElementById("quizLayout");
+  const summaryArea = document.getElementById("summaryArea");
+
+  if (state.showSummary) {
+    quizLayout.classList.add("hidden");
+    summaryArea.classList.remove("hidden");
+    renderSummary();
+    return;
+  }
+
+  summaryArea.classList.add("hidden");
+  quizLayout.classList.remove("hidden");
+
+  const area = document.getElementById("questionArea");
+  area.innerHTML = "";
+  if (state.mode === "single") {
+    if (state.current >= state.deck.length) state.current = 0;
+    area.appendChild(buildQuestionCard(state.current));
+  } else {
+    state.deck.forEach((_, pos) => area.appendChild(buildQuestionCard(pos)));
+  }
+}
+
+document.getElementById("shuffleBtn").onclick = () => {
+  state.deck = buildDeck(state.chapter);
+  state.current = 0;
+  state.showSummary = false;
+  saveState();
+  render();
+};
+
+document.getElementById("viewModeBtn").onclick = () => {
+  state.mode = state.mode === "single" ? "all" : "single";
+  saveState();
+  render();
+};
+
+document.getElementById("finishBtn").onclick = () => {
+  state.showSummary = !state.showSummary;
+  saveState();
+  render();
+};
+
+document.getElementById("resetWrongSide").onclick = () => {
+  const wrongIndices = state.deck
+    .filter(item => item.picked !== null && item.optsOrder[item.picked] !== QUESTIONS[item.qi].ans)
+    .map(item => item.qi);
+  if (!wrongIndices.length) {
+    alert("Bạn chưa có câu sai nào để ôn lại!");
+    return;
+  }
+  state.deck = buildDeck(state.chapter, wrongIndices);
+  state.current = 0;
+  state.showSummary = false;
+  saveState();
+  render();
+};
+
+document.getElementById("themeBtn").onclick = () => {
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  saveState();
+  updateHeader();
+};
+
+document.addEventListener("keydown", (e) => {
+  if (state.showSummary || state.mode !== "single") return;
+  const k = e.key.toLowerCase();
+  const map = { a: 0, "1": 0, b: 1, "2": 1, c: 2, "3": 2, d: 3, "4": 3 };
+  if (k in map) {
+    pickOption(state.current, map[k]);
+  } else if (e.key === "ArrowRight" || e.key === "Enter") {
+    if (state.current < state.deck.length - 1) {
+      state.current++;
+      saveState();
+      render();
+    }
+  } else if (e.key === "ArrowLeft") {
+    if (state.current > 0) {
+      state.current--;
+      saveState();
+      render();
+    }
+  }
+});
+
+if (!loadState()) {
+  state.deck = buildDeck(0);
+}
+render();
+</script>
+</body>
+</html>
